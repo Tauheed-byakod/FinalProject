@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { Activity, Bell, ChevronDown, MapPin, User } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -11,19 +12,40 @@ import {
 } from "@/components/ui/dropdown-menu"
 
 export function DashboardHeader() {
-  const currentTime = new Date().toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  })
+  const [currentTime, setCurrentTime] = useState("")
+  const [currentDate, setCurrentDate] = useState("")
+  const [mounted, setMounted] = useState(false)
 
-  const currentDate = new Date().toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  })
+  useEffect(() => {
+    setMounted(true)
+    
+    const updateDateTime = () => {
+      const now = new Date()
+
+      setCurrentTime(
+        now.toLocaleTimeString("en-US", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false,
+        })
+      )
+
+      setCurrentDate(
+        now.toLocaleDateString("en-US", {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        })
+      )
+    }
+
+    updateDateTime()
+    const interval = setInterval(updateDateTime, 1000)
+
+    return () => clearInterval(interval)
+  }, [])
 
   return (
     <header className="sticky top-0 z-50 glass-card border-b border-border">
@@ -86,10 +108,12 @@ export function DashboardHeader() {
         {/* Right Side */}
         <div className="flex items-center gap-3">
           <div className="hidden flex-col items-end md:flex">
-            <span className="font-mono text-sm font-semibold text-foreground">
-              {currentTime}
+            <span className="font-mono text-sm font-semibold text-foreground" suppressHydrationWarning>
+              {mounted ? currentTime : "00:00:00"}
             </span>
-            <span className="text-xs text-muted-foreground">{currentDate}</span>
+            <span className="text-xs text-muted-foreground" suppressHydrationWarning>
+              {mounted ? currentDate : "Loading..."}
+            </span>
           </div>
 
           <Button variant="ghost" size="icon" className="relative">
